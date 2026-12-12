@@ -148,14 +148,13 @@ describe('@cadllm/desktop pure units', () => {
     );
     expect(extractCnlArg(['electron.exe', 'dist/main.mjs'], cwd)).toBeUndefined();
 
-    const pkg = resolveDesktopResources({
-      isPackaged: true,
-      resourcesPath: 'C:\\Program Files\\CadLLM\\resources',
-    });
-    expect(pkg.partsDir).toBe(join('C:\\Program Files\\CadLLM\\resources', 'parts'));
-    expect(pkg.networkGuardPath).toBe(join('C:\\Program Files\\CadLLM\\resources', 'plugin-runtime', 'guard.mjs'));
-    expect(pkg.pluginApiEntry).toBe(join('C:\\Program Files\\CadLLM\\resources', 'plugin-runtime', 'plugin-api.mjs'));
-    expect(pkg.uiDistDir).toBe(join('C:\\Program Files\\CadLLM\\resources', 'ui-dist'));
+    // An absolute resources path in the host's own format, so this runs on Windows and POSIX alike.
+    const resourcesPath = resolve(process.platform === 'win32' ? 'C:\\Program Files\\CadLLM\\resources' : '/opt/CadLLM/resources');
+    const pkg = resolveDesktopResources({ isPackaged: true, resourcesPath });
+    expect(pkg.partsDir).toBe(join(resourcesPath, 'parts'));
+    expect(pkg.networkGuardPath).toBe(join(resourcesPath, 'plugin-runtime', 'guard.mjs'));
+    expect(pkg.pluginApiEntry).toBe(join(resourcesPath, 'plugin-runtime', 'plugin-api.mjs'));
+    expect(pkg.uiDistDir).toBe(join(resourcesPath, 'ui-dist'));
   });
 
   it('writes serve.json on a free port and removes it cleanly on close()', async () => {
