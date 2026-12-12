@@ -54,7 +54,7 @@ describe('Uno simulator', () => {
     }
 
     expect(uno.pin('D13')).toEqual({ mode: 'output', level: '1' });
-  });
+  }, 20_000); // wall-clock budget above is 10s; give the runner headroom over vitest's 5s default
 
   it('echoes button input on D2 to D13 within a few microseconds', () => {
     const uno = new Uno(loadFixtureHex('button_echo'));
@@ -146,7 +146,7 @@ describe('Uno simulator', () => {
 
     expect(traceA).toEqual(traceB);
     expect(a.time).toBe(b.time);
-  });
+  }, 20_000);
 
   it('throws CadError on invalid pin names or inputs', () => {
     const uno = new Uno(loadFixtureHex('blink'));

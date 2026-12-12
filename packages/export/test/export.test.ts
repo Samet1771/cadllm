@@ -335,7 +335,7 @@ describe('@cadllm/export unit tests (hand-built pad/track/via data)', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
-  });
+  }, 30_000); // rendering every layer to PNG is slow on Windows runners
 });
 
 describe.skipIf(!isPcbImplemented())('@cadllm/export end-to-end validation on example boards', () => {

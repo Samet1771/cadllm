@@ -2,7 +2,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve, win32 } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { CadError, errorText, type PartDef, type Query } from '@cadllm/core';
 import { validatePart } from '@cadllm/library';
@@ -215,7 +215,8 @@ export function resolvePluginRuntime(opts: {
   const versions = opts.versions ?? process.versions;
   const isElectronBinary =
     (execPath === currentExecPath && Boolean(versions.electron)) ||
-    /^electron(?:\.exe)?$/i.test(basename(execPath));
+    // win32.basename splits on both `/` and `\`, so Windows paths are recognised on any host.
+    /^electron(?:\.exe)?$/i.test(win32.basename(execPath));
   const runAsNode = opts.runAsNode ?? isElectronBinary;
   return { execPath, runAsNode };
 }
